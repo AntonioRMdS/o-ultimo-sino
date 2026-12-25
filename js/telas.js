@@ -84,7 +84,7 @@ TELA.mapa = () => {
 <path d="M288 214v-34h9v34zM306 214v-46h9v46zM324 214v-26h9v26zM286 180h13v-5h-13zM304 168h32v-6h-32z" fill="#c4bccb"/>
 ${[[188,300,.9],[206,312,1.1],[282,300,1],[300,316,1.2],[318,302,.8],[212,342,.9]].map(a => arv(...a, '#38545a')).join('')}${[[30,392,1.2],[52,410,1],[20,424,1],[356,470,1.2],[380,452,1],[372,500,1.3],[56,350,.8]].map(a => arv(...a, '#4a6b4a')).join('')}
 <path d="M300 410Q302 366 332 360T372 410Z" fill="#54424f"/><path d="M322 410Q324 386 336 384T352 410Z" fill="#1f1129"/>${casa(120, 500, 1.1)}${casa(246, 508, 1.2)}${casa(284, 492, .9)}${casa(92, 520, .9)}</svg>
-${Object.entries(LOCAIS).map(([i, x]) => { const ab = Heroi.aberto(H, i); return `<button class="no ${H.feitos[i] ? 'feito' : ''} ${i === alvo ? 'agora' : ''}" style="left:${x.x}%;top:${x.y}%" data-a="local:${i}" aria-pressed="${i === id}" ${ab ? '' : 'disabled'}><i>${x.tipo === 'luta' ? Arte.arte(INIMIGOS[x.inimigo].arte) : x.tipo === 'vila' ? Arte.arte({img:`arte/${RETRATO_VILA}.webp`}) : Arte.arte(CENAS.santuario.arte)}</i><span>${x.nome}</span></button>`; }).join('')}</div>
+${Object.entries(LOCAIS).map(([i, x]) => { const ab = Heroi.aberto(H, i); return `<button class="no ${H.feitos[i] ? 'feito' : ''} ${i === alvo ? 'agora' : ''}" style="left:${x.x}%;top:${x.y}%" data-a="local:${i}" aria-pressed="${i === id}" ${ab ? '' : 'disabled'}><i>${x.tipo === 'luta' ? Arte.arte(INIMIGOS[x.inimigo].arte) : x.tipo === 'vila' ? Arte.arte({img:`arte/${RETRATO_LOCAL.vila}.webp`}) : Arte.arte({img:`arte/${RETRATO_LOCAL.santuario}.webp`})}</i><span>${x.nome}</span></button>`; }).join('')}</div>
 <section class="ficha"><h3>${l.nome}</h3><p>${l.txt}</p><div class="lin">${info}${bot}</div></section></div>`;
 };
 
@@ -110,7 +110,7 @@ TELA.baralho = () => {
 TELA.talentos = () => `<div class="miolo"><h2>Talentos</h2><p style="margin:6px 0 18px">${H.talPontos ? `Você tem ${H.talPontos} ${H.talPontos > 1 ? 'pontos' : 'ponto'} para gastar.` : 'Você ganha 1 ponto a cada nível.'}</p><div class="ramos">${CLASSES[H.classe].talentos.map(r => `<div class="ramo"><h3>${r.ramo}</h3>${r.t.map((t, i) => { const tem = H.talentos.includes(t[0]), pode = Heroi.podeTalento(H, t[0]); return `<button class="tal ${tem ? 'tem' : pode ? 'pode' : ''}" data-a="talento:${t[0]}" ${pode ? '' : 'disabled'}><b>${t[1]}</b>${t[2]}</button>${i < 2 ? '<div class="fio"></div>' : ''}`; }).join('')}</div>`).join('')}</div></div>`;
 
 TELA.missoes = () => `<div class="miolo"><h2 style="margin-bottom:16px">Missões</h2>${MISSOES.filter(m => !m.req || H.feitos[m.req]).map(m => { let ja = false; return `<article class="miss"><small>${m.tipo}${m.passos.every(p => H.feitos[p[0]]) ? ', concluída' : ''}</small><h3>${m.nome}</h3><ul class="passos">${m.passos.map(([l, t]) => { const ok = H.feitos[l], c = ok ? 'ok' : ja ? '' : (ja = true, 'ja'); return `<li class="${c}">${t}</li>`; }).join('')}</ul></article>`; }).join('')}
-${H.escolhas.bosque ? `<article class="miss"><small>Suas decisões</small><p style="margin-top:6px">${H.escolhas.bosque === 'poupar' ? 'Você deixou Tobias voltar para a filha. A porta dos fundos da torre está aberta.' : 'Você entregou Tobias à Guarda e recebeu a insígnia dela.'}</p></article>` : ''}</div>`;
+${H.escolhas.bosque ? `<article class="miss"><small>Suas decisões</small><p style="margin-top:6px">${H.escolhas.bosque === 'poupar' ? 'Você deixou Tobias voltar para a filha. A porta dos fundos da torre está aberta.' : 'Você entregou Tobias à Guarda e recebeu a insígnia dela.'}</p></article>` : ''}${diario()}</div>`;
 
 TELA.loja = () => {
   const cs = [...PREMIOS.comum.slice(0, 7), ...PREMIOS[H.classe].slice(0, 2)].filter(i => (H.colecao[i] || 0) < Heroi.limite(i)), pr = i => [0,25,45,80,120][CARTAS[i].r];
@@ -119,16 +119,32 @@ TELA.loja = () => {
 <section class="sec"><h3>Cartas</h3><div class="grade" style="margin-top:16px">${cs.map(i => `<div>${cartaH(i)}<button class="btn b3" data-a="compraCarta:${i}" ${H.ouro < pr(i) ? 'disabled' : ''}>${pr(i)} de ouro</button></div>`).join('')}</div></section><button class="btn b2" data-a="vai:mapa">Voltar ao mapa</button></div>`;
 };
 
-function cena(id) {
-  const c = CENAS[id], t = c.txt.map(x => x.replace('{fala}', (H.sexo === 'f' && FALA_F[H.raca]) || RACAS[H.raca].fala).replace('{nome}', H.nome).replace('{final}', FINAIS[H.escolhas.bosque] || ''));
-  abre(`<div class="cena">${c.arte.img ? `<img src="${c.arte.img}" alt="">` : Arte.arte(c.arte)}</div><h2>${c.quem}</h2>${t.map(x => `<p>${esc(x)}</p>`).join('')}${c.opcoes.map(o => `<div class="esc"><button class="btn ${c.opcoes.length > 1 ? 'b3' : ''}" data-a="decide:${id}:${o[1]}">${o[0]}</button>${o[2] ? `<small>${o[2]}</small>` : ''}</div>`).join('')}`);
+const trocaTxt = x => esc(x.replace('{fala}', (H.sexo === 'f' && FALA_F[H.raca]) || RACAS[H.raca].fala).replace('{nome}', H.nome).replace('{final}', FINAIS[H.escolhas.bosque] || ''));
+const imgCena = p => p.fig ? FIGURAS[p.fig] : `<img src="arte/${p.img}.webp" alt="" class="${p.filtro || ''}">`;
+function cena(id, rever = false) { V.cena = {id, pag:0, aberta:null, rever}; pintaCena(); }
+function paginasDe({id, rever}) { const c = CENAS[id], d = rever && c.depois?.[H.escolhas[id]]; return d ? [...c.paginas, d] : c.paginas; }
+function pintaCena() {
+  const v = V.cena, c = CENAS[v.id], ps = paginasDe(v), p = ps[v.pag], fim = v.pag === ps.length - 1, vistas = H.pistas ||= [], a = v.aberta !== null && p.perguntas[v.aberta];
+  const pers = p.perguntas ? `<div class="pergs">${p.perguntas.map((q, i) => { const k = `${v.id}:${v.pag}:${i}`; return `<button data-a="pergunta:${i}" aria-expanded="${v.aberta === i}" class="${vistas.includes(k) ? 'vista' : ''}">${q[0]}</button>${v.aberta === i ? `<div class="resp">${q[2] ? FIGURAS[q[2]] : ''}<p>${trocaTxt(q[1])}</p></div>` : ''}`; }).join('')}</div>` : '';
+  const bots = !fim ? '<button class="btn" data-a="pagina:1">Continuar</button>' : v.rever ? '<button class="btn" data-a="fecha">Fechar</button>'
+    : c.opcoes.map((o, i) => `<div class="esc"><button class="btn ${v.id !== 'antes_torre' ? (c.opcoes.length > 1 ? 'b3' : '') : i ? 'b2' : ''}" data-a="decide:${v.id}:${o[1]}">${o[0]}</button>${o[2] ? `<small>${o[2]}</small>` : ''}</div>`).join('');
+  abre(`<div class="cena ${p.perguntas ? 'baixa' : ''}">${imgCena(p)}</div><h2>${p.quem}</h2>${p.txt.map(x => `<p>${trocaTxt(x)}</p>`).join('')}${pers}${bots}${v.pag ? '<button class="volta" data-a="pagina:-1">Página anterior</button>' : ''}`);
+}
+const totalPistas = id => CENAS[id].paginas.reduce((n, p) => n + (p.perguntas?.length || 0), 0);
+function diario() {
+  const ms = MISTERIOS.filter(m => H.feitos[m.local]); if (!ms.length) return '';
+  const ids = m => m.cenas || [m.local];
+  return `<h2 style="margin:26px 0 16px">Mistérios</h2>${ms.map(m => { const r = m.resposta && H.feitos[m.resposta[0]] && m.resposta[1], tot = ids(m).reduce((n, i) => n + totalPistas(i), 0), tem = (H.pistas || []).filter(k => ids(m).includes(k.split(':')[0])).length;
+    return `<article class="miss mist"><small>${LOCAIS[m.local].nome}${r ? ', respondido' : ''}${tot ? `. ${tem} de ${tot} pistas` : ''}</small><h3>${m.t}</h3>${r ? `<p>${r}</p>` : ''}<div class="rever">${ids(m).map(i => `<button class="btn b2" data-a="rever:${i}">${i === 'antes_torre' ? 'Rever a conversa' : i === 'torre' ? 'Rever o final' : 'Rever a cena'}</button>`).join('')}</div></article>`; }).join('')}`;
 }
 function ajuda() {
   abre(`<h2>Como lutar</h2><ul><li><b>Objetivo:</b> zerar a vida do herói inimigo.</li><li><b>Mana:</b> você ganha 1 a mais por turno, até 10. Cada carta tem um custo, no círculo azul.</li><li><b>Jogar:</b> toque na carta. Se ela pedir um alvo, toque nele; senão, toque em Jogar.</li><li><b>Atacar:</b> toque na sua criatura (contorno verde) e depois no alvo. Ela só ataca a partir do turno seguinte, a menos que tenha Ímpeto.</li><li><b>Guardião:</b> tem moldura de aço e precisa ser atacado primeiro.</li><li><b>Badalada:</b> cada carta jogada avança o seu sino. A terceira o faz tocar: dispara o efeito da sua classe e o texto “Badalada” da própria carta. A ordem importa.</li><li>Toque em qualquer criatura ou herói para ler o que faz.</li></ul><button class="btn" data-a="fecha">Entendi</button>`);
 }
 
 Object.assign(ACAO, {
-  vai, fecha, ajuda, cena,
+  vai, fecha, ajuda, cena(id) { cena(id); }, rever(id) { cena(id, true); },
+  pagina(n) { V.cena.pag += +n; V.cena.aberta = null; pintaCena(); },
+  pergunta(i) { const v = V.cena, k = `${v.id}:${v.pag}:${i}`; v.aberta = v.aberta === +i ? null : +i; H.pistas ||= []; if (!H.pistas.includes(k)) { H.pistas.push(k); salva(); } pintaCena(); (janela.querySelector('.resp') || janela.querySelector('.pergs')).scrollIntoView({block:'nearest'}); },
   som() { Som.alterna(); pinta(); },
   continua(id) { H = Cofre.pega(id); if (H.luta) retoma(); else if (H.premio) { vai('mapa'); premio(); } else { vai('mapa'); if (H.cenaPend) cena(H.cenaPend); } },
   apagar(id) { abre(`<h2>Apagar ${esc(Cofre.pega(id).nome)}?</h2><p>O herói, as cartas e o progresso dele somem de vez.</p><button class="btn" data-a="apagaMesmo:${id}">Apagar</button><button class="btn b2" data-a="fecha">Manter</button>`); },
@@ -138,7 +154,7 @@ Object.assign(ACAO, {
   nasce() { const c = V.criar; H = Heroi.novo(c.nome.trim() || 'Viajante', c.raca, c.classe, c.sexo); H.id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); V.criar = {nome:'', sexo:'f', raca:'humano', classe:'guerreiro'}; V.local = null; salva(); vai('mapa'); cena('vila'); },
   sair() { salva(); H = null; vai('capa'); },
   local(i) { V.local = i; pinta(); },
-  lutar(i) { if (Heroi.total(H.baralho) !== TAM_BARALHO) { V.filtro = 'baralho'; return vai('baralho'); } entraLuta(i); },
+  lutar(i) { if (Heroi.total(H.baralho) !== TAM_BARALHO) { V.filtro = 'baralho'; return vai('baralho'); } if (CENAS['antes_' + i] && !H.feitos[i] && !H.viu?.[i]) return cena('antes_' + i); entraLuta(i); },
   atributo(k) { if (H.pontos > 0) { H.pontos--; H.attr[k]++; salva(); pinta(); } },
   veste(i) { H.equip[ITENS[i].slot] = i; salva(); pinta(); }, tira(s) { H.equip[s] = null; salva(); pinta(); },
   filtro(f) { V.filtro = f; pinta(); },
@@ -148,6 +164,7 @@ Object.assign(ACAO, {
   compraItem(i) { const x = ITENS[i]; if (H.ouro >= x.preco) { H.ouro -= x.preco; H.itens.push(i); if (!H.equip[x.slot]) H.equip[x.slot] = i; salva(); pinta(); } },
   compraCarta(i) { const p = [0,25,45,80,120][CARTAS[i].r]; if (H.ouro >= p && Heroi.ganhaCarta(H, i)) { H.ouro -= p; salva(); pinta(); } },
   decide(id, o) {
+    if (id.startsWith('antes_')) { fecha(); if (o === 'lutar') { const l = id.slice(6); (H.viu ||= {})[l] = 1; entraLuta(l); } return; }
     H.feitos[id] = 1; H.escolhas[id] = o; H.cenaPend = null; fecha();
     if (o === 'inicio') { H.ouro += 30; V.local = 'estrada'; }
     if (o === 'entregar') { H.ouro += 60; if (!H.itens.includes('insignia')) H.itens.push('insignia'); }
@@ -155,5 +172,6 @@ Object.assign(ACAO, {
     if (o === 'levar') { H.ouro += 30; Heroi.ganhaCarta(H, 'sineta', 2); }
     if (id !== 'vila') V.local = null;
     salva(); vai('mapa');
+    const d = CENAS[id].depois?.[o]; if (d) abre(`<div class="cena">${imgCena(d)}</div><h2>${d.quem}</h2>${d.txt.map(x => `<p>${trocaTxt(x)}</p>`).join('')}<button class="btn" data-a="fecha">Voltar ao mapa</button>`);
   },
 });

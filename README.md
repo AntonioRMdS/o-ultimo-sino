@@ -18,6 +18,7 @@ RPG de cartas de fantasia medieval, em português, para jogar no navegador do ce
 | Arquivo | Função |
 |---|---|
 | `js/dados.js` | Conteúdo: raças, classes, cartas, itens, inimigos, locais e missões |
+| `js/historia.js` | Cenas, pistas, diálogos, finais e diário de mistérios |
 | `js/motor.js` | Regras do combate e IA, sem dependência da tela |
 | `js/heroi.js` | Criação, níveis, atributos e talentos |
 | `arte/` | Ilustrações das cartas, raças, classes, capa e banner |

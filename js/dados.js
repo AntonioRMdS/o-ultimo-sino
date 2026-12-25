@@ -240,11 +240,11 @@ const INIMIGOS = {
 const LOCAIS = {
   vila:{nome:'Pedraclara',tipo:'vila',x:50,y:85,txt:'Última vila antes da torre. A forja ainda funciona; a capela, não.'},
   estrada:{nome:'Estrada Velha',tipo:'luta',inimigo:'matilha',x:27,y:69,req:'vila',xp:50,ouro:40,item:'gibao',txt:'A bruma desceu da serra e trouxe lobos que não uivam.'},
-  bosque:{nome:'Bosque Cinzento',tipo:'luta',inimigo:'bando',x:62,y:57,req:'estrada',xp:60,ouro:55,item:'garra',txt:'Alguém roubou o badalo do sino. As pegadas são de botas.'},
+  bosque:{nome:'Bosque Cinzento',tipo:'luta',inimigo:'bando',x:62,y:57,req:'estrada',xp:60,ouro:55,item:'garra',txt:'As pegadas de botas terminam em uma fogueira acesa. Alguém roubou o badalo e não foi longe.'},
   gruta:{nome:'Gruta da Fera',tipo:'luta',inimigo:'fera',x:83,y:70,req:'bosque',xp:70,ouro:70,item:'couroFera',lado:1,txt:'Os caçadores pagam bem por esta pele. Nenhum voltou para cobrar.'},
-  santuario:{nome:'Santuário Mudo',tipo:'evento',x:26,y:44,req:'bosque',lado:1,txt:'Um altar sem santo. Algo vibra debaixo da pedra.'},
-  ruinas:{nome:'Ruínas de Santar',tipo:'luta',inimigo:'cinzas',x:66,y:37,req:'bosque',xp:90,ouro:70,item:'badalo',txt:'O bronze foi vendido aos mortos. Eles o guardam sem saber por quê.'},
-  torre:{nome:'Torre do Sineiro',tipo:'luta',inimigo:'sineiro',x:46,y:16,req:'ruinas',xp:150,ouro:150,txt:'Sete sinos mantinham a Quietude dormindo. Este foi o primeiro a parar.'},
+  santuario:{nome:'Santuário Mudo',tipo:'evento',x:26,y:44,req:'bosque',lado:1,txt:'Um altar sem santo, construído por quem estudava os sinos. Algo vibra debaixo da pedra.'},
+  ruinas:{nome:'Ruínas de Santar',tipo:'luta',inimigo:'cinzas',x:66,y:37,req:'bosque',xp:90,ouro:70,item:'badalo',txt:'Uma cidade inteira que esqueceu o próprio nome. O badalo está lá dentro.'},
+  torre:{nome:'Torre do Sineiro',tipo:'luta',inimigo:'sineiro',x:46,y:16,req:'ruinas',xp:150,ouro:150,txt:'O sino de Santar foi o primeiro a cair. Este foi o segundo. A janela do alto está acesa.'},
 };
 
 const MISSOES = [
@@ -255,24 +255,6 @@ const MISSOES = [
   {id:'s2',nome:'O altar sem santo',tipo:'Secundária',req:'bosque',passos:[['santuario','Investigar o Santuário Mudo']]},
 ];
 
-const CENAS = {
-  vila:{quem:'Irmã Odila',arte:['gente','luz',{pele:'#a56b48',cab:'#d8d0c4',traje:'#efe6d2',cabeca:'veu'}],
-    txt:['{fala}','Há três noites o sino da torre não toca. Sem ele, a Quietude acorda: primeiro some o som dos bichos, depois o das pessoas.','O badalo foi arrancado. Siga a Estrada Velha e traga-o de volta, {nome}. E leve isto. É pouco, mas é o que temos.'],
-    opcoes:[['Aceitar a missão','inicio']]},
-  bosque:{quem:'Tobias Mão-Leve',arte:['gente','mata',{pele:'#e0a983',cab:'#8a4b28',traje:'#6b4a38',cabeca:'capuz',barba:1}],
-    txt:['Chega, chega! Eu roubei o badalo, sim. O Sineiro pagou em prata velha e mandou deixar em Santar.','Só depois entendi o que ele queria. Tenho uma filha em Pedraclara. Deixe-me ir e eu abro a porta dos fundos da torre para você.'],
-    opcoes:[['Deixar Tobias ir','poupar','Ele abre a porta dos fundos: o Sineiro começa com 6 de vida a menos.'],['Entregá-lo à Guarda','entregar','A Guarda paga 60 de ouro e a Insígnia da Guarda.']]},
-  santuario:{quem:'Santuário Mudo',arte:['sino','noite','#6fae9c'],
-    txt:['Debaixo do altar há um sino do tamanho de um punho. Ele treme quando você se aproxima, como se quisesse ser ouvido.'],
-    opcoes:[['Encostar o ouvido','ouvir','Ganha 2 pontos de atributo.'],['Levar o sino','levar','Recebe 2 cópias de Sineta de Mão e 30 de ouro.']]},
-  ruinas:{quem:'O badalo',arte:['martelo','cinza','#6fae9c'],
-    txt:['Entre os ossos, o bronze ainda está morno. Quando você o ergue, os Calados se deitam, um por um, como quem finalmente pode dormir.','Ao norte, a torre acende uma única janela.'],
-    opcoes:[['Seguir para a torre','nada']]},
-  torre:{quem:'A torre',arte:['sino','luz','#6fae9c'],
-    txt:['Morvane cai sem ruído. Debaixo do capuz não há rosto, só um eco repetindo o próprio nome, cada vez mais baixo.','Você prende o badalo e puxa a corda. O som atravessa Valdoria inteira. {final}','Então, muito longe, do lado de Eldrath, outro sino deveria responder. Ele não responde.'],
-    opcoes:[['Continuar explorando Valdoria','nada']]},
-};
-const FINAIS = {poupar:'Na praça de Pedraclara, Tobias ergue a filha nos ombros para ela ouvir melhor.',entregar:'Na cadeia de Pedraclara, Tobias conta as badaladas. Na praça, uma menina pergunta por ele.'};
 const NIVEL_MAX = 10, XP = n => 50 + 30*(n-1), TAM_BARALHO = 30;
 
 /* Sexo do herói: nomes no feminino e falas que mudam. Retratos em arte/raca_<raça>_<f|m>.webp. */
@@ -294,9 +276,7 @@ const ILUSTRADAS = ['cao','recruta','batedora','lanceiro','corvo','bandagem','si
   'mordida','capanga','besteiro','saqueador','rede','vigia','ossada','servo','espectro','carnical','maldicao','ocoguarda','coro','dobre','fera'];
 const CLASSES_ILUSTRADAS = ['guerreiro','mago','paladino','ladino']; // arte/classe_<id>.webp
 ILUSTRADAS.forEach(id => CARTAS[id].arte.img = `arte/${id}.webp`);
-// Retratos de inimigos (combate e mapa) e de cenas: nome do arquivo em arte/
+// Retratos de inimigos (combate e mapa): nome do arquivo em arte/
 const RETRATOS = {matilha:'alfa', bando:'npc_tobias', fera:'fera', cinzas:'ossada', sineiro:'npc_morvane'};
-const RETRATOS_CENA = {vila:'cena_odila', bosque:'cena_tobias', santuario:'npc_santuario', torre:'cena_torre'};
 Object.entries(RETRATOS).forEach(([i, c]) => INIMIGOS[i].arte.img = `arte/${c}.webp`);
-const RETRATO_VILA = 'npc_odila'; // mapa
-Object.entries(RETRATOS_CENA).forEach(([i, c]) => CENAS[i].arte.img = `arte/${c}.webp`);
+const RETRATO_LOCAL = {vila:'npc_odila', santuario:'npc_santuario'}; // mapa

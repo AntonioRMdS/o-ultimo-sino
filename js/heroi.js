@@ -1,9 +1,9 @@
 /* Personagem: criação, atributos, talentos, itens e níveis. Sem referência à tela. */
 const Heroi = (() => {
-  function novo(nome, raca, classe) {
+  function novo(nome, raca, classe, sexo = 'm') {
     const attr = {}; for (const k in ATRIBUTOS) attr[k] = 1 + (RACAS[raca].attr[k] || 0) + (CLASSES[classe].attr[k] || 0);
     const baralho = {}; [...INICIAL.comum, ...INICIAL[classe]].forEach(i => baralho[i] = 2);
-    return {v:1, nome, raca, classe, attr, nivel:1, xp:0, ouro:0, pontos:0, talPontos:0, talentos:[], itens:[], equip:{arma:null, armadura:null, acessorio:null},
+    return {v:1, nome, raca, classe, sexo, attr, nivel:1, xp:0, ouro:0, pontos:0, talPontos:0, talentos:[], itens:[], equip:{arma:null, armadura:null, acessorio:null},
       colecao:{...baralho}, baralho, feitos:{}, escolhas:{}, vitorias:0, novas:[], luta:null, premio:null};
   }
   function soma(a, b) {

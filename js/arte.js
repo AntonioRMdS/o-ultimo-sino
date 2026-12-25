@@ -94,13 +94,13 @@ const Arte = (() => {
     anel:c => `<circle cx="50" cy="62" r="25" fill="none" stroke="#e2b984" stroke-width="9"/>`+L('M29 50A25 25 0 0 1 40 39','#fff3d2',3)+P('M50 8 68 24 50 46 32 24Z',c)+P('M50 8 68 24 50 46Z',tom(c,-.3)),
   };
   const svg = m => `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${m}</svg>`;
-  const arte = ([k, cena, o]) => svg(fundo(cena) + (FIG[k] ? FIG[k](o) : ''));
-  const TRACO = {humano:{pele:'#d9a07a',cab:'#4a2c22'},elfo:{pele:'#f0cfa9',cab:'#e3c36f',orelha:1,olho:'#2f6b5a'},anao:{pele:'#d18f6b',cab:'#b5502f',barba:1,largo:1},
-    orc:{pele:'#7f9a5a',cab:'#261b20',presas:1,largo:1,orelha:1},draconato:{pele:'#b5443c',cab:'#4a1f28',focinho:1,careca:1,olho:'#f0b45e'},morto:{pele:'#b4c0b0',cab:'#6b6f78',fundo:1},
-    halfling:{pele:'#e6ad86',cab:'#9a5530',largo:1},sombrio:{pele:'#74629a',cab:'#ece8f2',orelha:1,olho:'#c2503f'}};
-  const VESTE = {guerreiro:{traje:'#9d4152',cabeca:'elmo',arma:'machado'},mago:{traje:'#5a4a9c',cabeca:'chapeu',arma:'cajado'},paladino:{traje:'#e2d6bb',cabeca:'aro',arma:'espada'},ladino:{traje:'#3f5a52',cabeca:'capuz',mascara:1}};
+  const arte = e => e.img ? svg(`<image href="${e.img}" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`) : desenho(e);
+  const desenho = ([k, cena, o]) => svg(fundo(cena) + (FIG[k] ? FIG[k](o) : ''));
   const CENAC = {guerreiro:'brasa',mago:'noite',paladino:'luz',ladino:'mata'};
-  const heroi = (r, c) => arte(['gente', c ? CENAC[c] : 'cinza', {...TRACO[r], ...(c ? VESTE[c] : {traje:'#6b5a72',cabeca:'nada'}), ...(r==='anao'&&c==='ladino'?{mascara:0}:{}), ...(r==='draconato'?{mascara:0}:{})}]);
+  const SELO = {guerreiro:['machado','#dfe5ec','#9d4152'],mago:['orbe','#9fb6ff','#46305c'],paladino:['escudo','#9d4152','#e2d6bb'],ladino:['adaga','#dfe5ec','#2f4a42']};
+  // Retrato da raça; com classe, leva o selo dela no canto
+  const heroi = (r, c, sexo) => svg(`<image href="arte/raca_${r}_${sexo === 'f' ? 'f' : 'm'}.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>` + (c ? C(76,17,13,'#1f1129') + C(76,17,11.500,SELO[c][2]) + `<g transform="translate(67.5 8.5) scale(.17)">${FIG[SELO[c][0]](SELO[c][1])}</g>` : ''));
+  const classe = c => CLASSES_ILUSTRADAS.includes(c) ? svg(`<image href="arte/classe_${c}.webp" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`) : svg(fundo(CENAC[c]) + `<g transform="translate(14 12) scale(.72)">${FIG[SELO[c][0]](SELO[c][1])}</g>`);
   const icone = (k, cor) => `<svg viewBox="0 0 100 100" aria-hidden="true">${FIG[k](cor)}</svg>`;
-  return {arte, heroi, icone, FIG};
+  return {arte, heroi, classe, icone, FIG};
 })();

@@ -33,7 +33,7 @@ function criaH(c, s, mr) {
 }
 function ladoH(s, mr) {
   const L = S.l[s], e = INIMIGOS[LOCAIS[H.luta.local].inimigo], q = L.sino === Motor.PASSOS - 1, at = Motor.atqHeroi(L);
-  const h = `<button class="hero ${cls(s, 'h', mr)}" data-e="${s}-h" data-a="alvo:${s}:h" aria-label="${esc(L.nome)}, ${L.vida} de vida">${s ? Arte.arte(e.arte) : Arte.heroi(H.raca, H.classe)}<span class="selos">${selos(L)}</span>${at ? `<span class="atq">${at}</span>` : ''}${L.arm ? `<span class="arm">${L.arm}</span>` : ''}<span class="vid">${Math.max(0, L.vida)}</span></button>`;
+  const h = `<button class="hero ${cls(s, 'h', mr)}" data-e="${s}-h" data-a="alvo:${s}:h" aria-label="${esc(L.nome)}, ${L.vida} de vida">${s ? Arte.arte(e.arte) : Arte.heroi(H.raca, H.classe, H.sexo)}<span class="selos">${selos(L)}</span>${at ? `<span class="atq">${at}</span>` : ''}${L.arm ? `<span class="arm">${L.arm}</span>` : ''}<span class="vid">${Math.max(0, L.vida)}</span></button>`;
   const inf = [s ? `${L.mao.length} na mão` : `Mana <b style="display:inline;color:var(--mana)">${L.mana}/${L.manaMax}</b>`, L.arma && `arma ${L.arma.uso}×`, ...L.reliquias.map(r => `${CARTAS[r.c].nome.split(' ')[0]} ${r.turnos}t`)].filter(Boolean).join(', ');
   const pl = !s && !S.vez;
   return `<div class="lado">${h}<div class="q"><b>${esc(L.nome)}</b><small>${inf}</small><div class="pips ${q ? 'quase' : ''}" title="Sino: ${L.sino} de 3">${Arte.icone('sino', '#7cc4b0')}${[0,1,2].map(i => `<i class="${i < L.sino ? 'on' : ''}"></i>`).join('')}</div></div>${s ? '' : `
@@ -48,11 +48,11 @@ function detalhe(mr) {
     if (V.sel && L.sino === 2) txt += '<br><em>Esta carta fará o seu sino tocar.</em>';
     bot = S.vez ? falta('Turno do inimigo') : m ? falta(m) : mr.length ? pede : `<button class="btn" data-a="joga">Jogar</button>`;
   } else if (x.k === 'poder' || x.k === 'racial') {
-    const p = L[x.k], us = L[x.k + 'Usado'], caro = x.k === 'poder' && L.mana < Motor.custoPoder(L); fig = Arte.heroi(H.raca, H.classe); nome = p.nome; sub = x.k === 'poder' ? `Poder de classe, ${Motor.custoPoder(L)} de mana, 1 vez por turno` : 'Poder racial, grátis, 1 vez por batalha';
+    const p = L[x.k], us = L[x.k + 'Usado'], caro = x.k === 'poder' && L.mana < Motor.custoPoder(L); fig = Arte.heroi(H.raca, H.classe, H.sexo); nome = p.nome; sub = x.k === 'poder' ? `Poder de classe, ${Motor.custoPoder(L)} de mana, 1 vez por turno` : 'Poder racial, grátis, 1 vez por batalha';
     txt = p.txt.replace(/&(\d)/g, (_, n) => +n + (L.mods.cura || 0));
     bot = S.vez ? falta('Turno do inimigo') : us ? falta('Já usado') : caro ? falta('Mana insuficiente') : p.alvo ? pede : `<button class="btn" data-a="usa">Usar</button>`;
   } else if (x.u === 'h') {
-    const E = S.l[x.s]; fig = x.s ? Arte.arte(INIMIGOS[LOCAIS[H.luta.local].inimigo].arte) : Arte.heroi(H.raca, H.classe); nome = esc(E.nome);
+    const E = S.l[x.s]; fig = x.s ? Arte.arte(INIMIGOS[LOCAIS[H.luta.local].inimigo].arte) : Arte.heroi(H.raca, H.classe, H.sexo); nome = esc(E.nome);
     if (x.k === 'ataque') { sub = 'Ataque com a arma'; txt = `Causa ${Motor.atqHeroi(E)} de dano. Atacar criaturas faz seu herói receber o contra-ataque.`; bot = pede; }
     else txt = `<b>${E.poder.nome}</b> (${Motor.custoPoder(E)} de mana): ${E.poder.txt.replace(/&(\d)/g, '$1')}<br><b>Badalada:</b> ${(x.s ? INIMIGOS[LOCAIS[H.luta.local].inimigo] : CLASSES[H.classe]).sinoTxt.replace(/&(\d)/g, '$1')}`;
   } else {
@@ -110,7 +110,7 @@ async function turnoInimigo() {
 function acabou() {
   const id = H.luta.local, l = LOCAIS[id], ganhou = S.fim === 0, primeira = !H.feitos[id];
   H.luta = null; S = null;
-  if (!ganhou) { H.ouro += 10; Heroi.ganhaXP(H, 12); salva(); vai('mapa'); return abre(`<h2>Você caiu</h2><p>Alguém o carregou de volta a Pedraclara. Nada foi perdido, e a derrota ensinou alguma coisa.</p><div class="ganhos"><span>+12 de XP</span><span>+10 de ouro</span></div><p>Antes de voltar, veja se há pontos de atributo ou talento para gastar, ou visite a loja.</p><button class="btn" data-a="fecha">Voltar ao mapa</button>`); }
+  if (!ganhou) { H.ouro += 10; Heroi.ganhaXP(H, 12); salva(); vai('mapa'); return abre(`<h2>Você caiu</h2><p>Alguém ajudou você a voltar a Pedraclara. Nada foi perdido, e a derrota ensinou alguma coisa.</p><div class="ganhos"><span>+12 de XP</span><span>+10 de ouro</span></div><p>Antes de voltar, veja se há pontos de atributo ou talento para gastar, ou visite a loja.</p><button class="btn" data-a="fecha">Voltar ao mapa</button>`); }
   const xp = primeira ? l.xp : Math.round(l.xp * .4), ouro = primeira ? l.ouro : Math.round(l.ouro * .3);
   H.vitorias++; H.ouro += ouro; const subiu = Heroi.ganhaXP(H, xp); let item = null;
   if (primeira && l.item) { item = l.item; H.itens.push(item); if (!H.equip[ITENS[item].slot]) H.equip[ITENS[item].slot] = item; }

@@ -274,3 +274,19 @@ const CENAS = {
 };
 const FINAIS = {poupar:'Na praça de Pedraclara, Tobias ergue a filha nos ombros para ela ouvir melhor.',entregar:'Na cadeia de Pedraclara, Tobias conta as badaladas. Na praça, uma menina pergunta por ele.'};
 const NIVEL_MAX = 10, XP = n => 50 + 30*(n-1), TAM_BARALHO = 30;
+
+/* Sexo do herói: nomes no feminino e falas que mudam. Retratos em arte/raca_<raça>_<f|m>.webp. */
+const SEXOS = {f:'Feminino', m:'Masculino'};
+const FEMININO = {humano:'Humana', elfo:'Elfa', anao:'Anã', orc:'Orc', draconato:'Draconata', morto:'Morta-viva', halfling:'Halfling', sombrio:'Elfa sombria',
+  guerreiro:'Guerreira', mago:'Maga', paladino:'Paladina', ladino:'Ladina'};
+const FALA_F = {humano:'Mais uma filha de Valdoria. Que bom. Precisamos de quem ainda se importe.', anao:'Uma anã! Foi seu povo que fundiu o nosso sino. Talvez saiba por que ele se partiu.'};
+const nomeRaca = (r, sexo) => sexo === 'f' ? FEMININO[r] : RACAS[r].nome;
+const nomeClasse = (c, sexo) => sexo === 'f' ? FEMININO[c] : CLASSES[c].nome;
+
+/* Ilustrações finais: arquivo em arte/<id>.webp, quadrado. Carta fora desta lista usa o desenho por código. */
+const ILUSTRADAS = ['cao','recruta','batedora','lanceiro','corvo','bandagem','sineta','exorcizar',
+  'javali','curandeira','mercenario','trol','golemsino','urso','cavaleira','drake','gigante','lanterna',
+  'talho','escudeiro','golpe','escudos','machado','estandarte','berserker','redemoinho','sentenca','martelo','colosso',
+  'seta','gelo','aprendiz','runica','tomo','lanca','nevasca','elemental','orbe','vel','meteoro'];
+const CLASSES_ILUSTRADAS = ['mago','paladino','ladino']; // arte/classe_<id>.webp
+ILUSTRADAS.forEach(id => CARTAS[id].arte.img = `arte/${id}.webp`);

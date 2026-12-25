@@ -1,7 +1,7 @@
 /* Telas fora do combate. Cada tela é uma função que devolve HTML; ações ficam em ACAO e são chamadas por data-a="nome:arg:arg". */
 const $ = s => document.querySelector(s), app = $('#app'), janela = $('#janela'), camada = $('#camada');
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const V = {tela:'capa', local:null, filtro:'baralho', criar:{nome:'', raca:'humano', classe:'guerreiro'}, sel:null};
+const V = {tela:'capa', local:null, filtro:'baralho', criar:{nome:'', sexo:'f', raca:'humano', classe:'guerreiro'}, sel:null};
 let H = null; const ACAO = {}, TELA = {};
 const TIPO = {criatura:'Criatura', feitico:'Feitiço', habilidade:'Habilidade', equipamento:'Equipamento', reliquia:'Relíquia'};
 
@@ -36,7 +36,7 @@ function pinta() {
   if (f) { const e = $('.filtros'); if (e) e.scrollLeft = f; } V.mx = mx; if (mx && $('.mao')) $('.mao').scrollLeft = mx; if (V.tela !== 'luta') window.scrollTo(0, y);
 }
 function topo() {
-  return `<header class="topo"><div class="rosto">${Arte.heroi(H.raca, H.classe)}</div><div class="q"><b>${esc(H.nome)}</b><small>${CLASSES[H.classe].nome}, nível ${H.nivel}</small><div class="xp" title="Experiência"><i style="width:${H.nivel >= NIVEL_MAX ? 100 : 100 * H.xp / XP(H.nivel)}%"></i></div></div><span class="ouro">${H.ouro} de ouro</span></header>`;
+  return `<header class="topo"><div class="rosto">${Arte.heroi(H.raca, H.classe, H.sexo)}</div><div class="q"><b>${esc(H.nome)}</b><small>${nomeRaca(H.raca, H.sexo)}, ${nomeClasse(H.classe, H.sexo)}, nível ${H.nivel}</small><div class="xp" title="Experiência"><i style="width:${H.nivel >= NIVEL_MAX ? 100 : 100 * H.xp / XP(H.nivel)}%"></i></div></div><span class="ouro">${H.ouro} de ouro</span></header>`;
 }
 function nav() {
   const a = {heroi:H.pontos > 0, talentos:H.talPontos > 0, baralho:H.novas.length > 0 || Heroi.total(H.baralho) !== TAM_BARALHO};
@@ -45,29 +45,21 @@ function nav() {
 
 TELA.capa = () => {
   const hs = Cofre.todos();
-  return `<section class="capa"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
-<defs><linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3160"/><stop offset=".55" stop-color="#e58d74"/></linearGradient><linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1836" stop-opacity="0"/><stop offset=".45" stop-color="#2a1836"/></linearGradient></defs>
-<rect width="400" height="800" fill="url(#ceu)"/><circle cx="288" cy="250" r="92" fill="#f7c59a" opacity=".45"/><circle cx="288" cy="250" r="64" fill="#fbe0b8"/>
-<path d="M-200 430 -60 330 40 400 120 320 210 410 300 340 400 420 480 350 600 430V800H-200Z" fill="#b5607a"/><path d="M-200 490Q0 420 160 470T600 440V800H-200Z" fill="#7d4168"/>
-<path d="M60 470V400l14-18 14 18v70zM96 474v-52h22v52zM300 456v-44l10-14 10 14v44zM326 458v-30h26v30z" fill="#5b2f57"/><path d="M69 412h8v12h-8zM103 434h7v9h-7zM336 438h7v8h-7z" fill="#ffd27a"/>
-<path d="M-200 560Q60 480 220 530T600 510V800H-200Z" fill="#4a2650"/>
-<path d="M-200 0H600V34H-200Z" fill="#2a1530"/><path d="M-200 34H600V44H-200Z" fill="#4b2f4a"/><path d="M0 0h34v620H-200V0zM366 0h234v620H366z" fill="#2a1530"/><path d="M34 0h10v620H34z" fill="#4b2f4a"/><path d="M34 40Q60 40 110 34L34 120ZM366 40Q340 40 290 34L366 120Z" fill="#2a1530"/>
-<g class="pendulo"><path d="M190 34h20v44h-20z" fill="#3a2430"/><path d="M178 70h44v20h-44z" fill="#3f7467"/><path d="M96 330Q134 288 128 206 126 92 200 88T272 206Q266 288 304 330Z" fill="#7cc4b0"/><path d="M206 88Q276 94 272 206 266 288 304 330H238Q262 200 206 88Z" fill="#4a8a7a"/><path d="M84 326H316V350H84Z" fill="#a4dccb"/><path d="M212 326H316V350H212Z" fill="#6fae9c"/><path d="M130 268Q200 284 270 268L272 280Q200 296 126 280ZM129 150Q200 164 271 150V158Q200 172 128 158Z" fill="#2f5f54" opacity=".55"/><path d="M146 252Q142 142 178 108" fill="none" stroke="#e0fff5" stroke-width="7" stroke-linecap="round"/><path d="M236 104 224 146 244 172 228 214 240 236" fill="none" stroke="#1f3a36" stroke-width="5" stroke-linejoin="round"/><circle cx="200" cy="366" r="19" fill="#2f5f54"/></g>
-<g fill="#2a1530"><path d="M60 250q10-12 18 0 10-12 18 0-10-4-18 6-8-10-18-6zM318 180q8-9 14 0 8-9 14 0-8-3-14 5-6-8-14-5z"/></g>
-<path d="M-200 640Q100 540 300 600T600 590V800H-200Z" fill="#2a1836"/><rect x="-200" y="430" width="800" height="370" fill="url(#pe)"/></svg>
+  return `<section class="capa"><picture><source media="(min-aspect-ratio:1/1)" srcset="arte/banner.webp"><img src="arte/capa.webp" alt=""></picture>
 <button class="btn b2 som" data-a="som" aria-label="${Som.mudo ? 'Ligar' : 'Desligar'} som">${Som.mudo ? 'Som desligado' : 'Som ligado'}</button><claude-share></claude-share>
 <div class="txt"><h1>O Último Sino</h1><p>Enquanto os sinos tocavam, a Quietude dormia. Há três noites, Valdoria não ouve nenhum.</p>
-${hs.length ? `<div class="vagas">${hs.slice(0, 3).map(h => `<div class="vaga"><button data-a="continua:${h.id}"><span class="rosto">${Arte.heroi(h.raca, h.classe)}</span><span><b>${esc(h.nome)}</b>${RACAS[h.raca].nome}, ${CLASSES[h.classe].nome}, nível ${h.nivel}</span></button><button class="x" data-a="apagar:${h.id}" aria-label="Apagar ${esc(h.nome)}">✕</button></div>`).join('')}</div>` : ''}
+${hs.length ? `<div class="vagas">${hs.slice(0, 3).map(h => `<div class="vaga"><button data-a="continua:${h.id}"><span class="rosto">${Arte.heroi(h.raca, h.classe, h.sexo)}</span><span><b>${esc(h.nome)}</b>${nomeRaca(h.raca, h.sexo)}, ${nomeClasse(h.classe, h.sexo)}, nível ${h.nivel}</span></button><button class="x" data-a="apagar:${h.id}" aria-label="Apagar ${esc(h.nome)}">✕</button></div>`).join('')}</div>` : ''}
 <button class="btn ${hs.length ? 'b2' : ''}" data-a="vai:criar">Criar um herói</button></div></section>`;
 };
 
 TELA.criar = () => {
   const c = V.criar, r = RACAS[c.raca], k = CLASSES[c.classe], t = Heroi.novo('', c.raca, c.classe);
   return `<div class="miolo criar"><h2>Quem vai tocar o sino?</h2>
-<div class="previa"><div class="rosto">${Arte.heroi(c.raca, c.classe)}</div><div class="d"><h3>${r.nome} ${k.nome}</h3><p>${r.hist}</p><p><b>${Heroi.vida(t)} de vida</b></p></div></div>
-<div><h3 style="margin-bottom:10px">Raça</h3><div class="op">${Object.entries(RACAS).map(([i, x]) => `<button data-a="escolhe:raca:${i}" aria-pressed="${i === c.raca}"><div class="rosto">${Arte.heroi(i)}</div>${x.nome}</button>`).join('')}</div></div>
+<div class="previa"><div class="rosto">${Arte.heroi(c.raca, c.classe, c.sexo)}</div><div class="d"><h3>${nomeRaca(c.raca, c.sexo)} ${nomeClasse(c.classe, c.sexo)}</h3><p>${r.hist}</p><p><b>${Heroi.vida(t)} de vida</b></p></div></div>
+<div><h3 style="margin-bottom:10px">Sexo</h3><div class="op dois">${Object.entries(SEXOS).map(([i, n]) => `<button data-a="escolhe:sexo:${i}" aria-pressed="${i === c.sexo}"><div class="rosto">${Arte.heroi(c.raca, null, i)}</div>${n}</button>`).join('')}</div></div>
+<div><h3 style="margin-bottom:10px">Raça</h3><div class="op">${Object.entries(RACAS).map(([i, x]) => `<button data-a="escolhe:raca:${i}" aria-pressed="${i === c.raca}"><div class="rosto">${Arte.heroi(i, null, c.sexo)}</div>${nomeRaca(i, c.sexo)}</button>`).join('')}</div></div>
 <div class="poder"><b>${r.poder.nome}</b> (grátis, uma vez por batalha): ${r.poder.txt}<br>Afinidade: ${r.afin}. Limite: ${r.limite}.</div>
-<div><h3 style="margin-bottom:10px">Classe</h3><div class="op">${Object.entries(CLASSES).map(([i, x]) => `<button data-a="escolhe:classe:${i}" aria-pressed="${i === c.classe}"><div class="rosto">${Arte.heroi(c.raca, i)}</div>${x.nome}</button>`).join('')}</div></div>
+<div><h3 style="margin-bottom:10px">Classe</h3><div class="op">${Object.entries(CLASSES).map(([i, x]) => `<button data-a="escolhe:classe:${i}" aria-pressed="${i === c.classe}"><div class="rosto">${Arte.classe(i)}</div>${nomeClasse(i, c.sexo)}</button>`).join('')}</div></div>
 <div class="poder">${k.lema}.<br><b>${k.poder.nome}</b> (${k.poder.custo} de mana): ${k.poder.txt.replace(/&(\d)/g, '$1')}<br><b>Badalada</b> (a cada 3 cartas): ${k.sinoTxt.replace(/&(\d)/g, '$1')}</div>
 <div class="lista">${Object.entries(ATRIBUTOS).map(([i, a]) => `<div class="linha" style="min-height:0"><span class="n">${t.attr[i]}</span><div class="q"><b>${a[0]}</b><small>${a[1]}</small></div></div>`).join('')}</div>
 <label for="nome">Nome do herói<input type="text" id="nome" maxlength="18" autocomplete="off" value="${esc(c.nome)}" placeholder="Ex.: Brisa"></label>
@@ -98,10 +90,11 @@ ${Object.entries(LOCAIS).map(([i, x]) => { const ab = Heroi.aberto(H, i); return
 
 TELA.heroi = () => {
   const m = Heroi.mods(H), r = [['Vida', Heroi.vida(H, m)], ['Armadura inicial', m.armaIni], ['Mão inicial', 3 + m.maoIni], ['Dano de Feitiço', '+' + m.danoFei], ['Dano de Habilidade', '+' + m.danoHab], ['Dano de arma', '+' + m.danoArma], ['Cura', '+' + m.cura]];
-  return `<div class="miolo"><div class="sec previa"><div class="rosto">${Arte.heroi(H.raca, H.classe)}</div><div class="d">${r.map(x => `<div style="display:flex;justify-content:space-between;gap:8px"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div></div>
+  return `<div class="miolo"><div class="sec previa"><div class="rosto">${Arte.heroi(H.raca, H.classe, H.sexo)}</div><div class="d">${r.map(x => `<div style="display:flex;justify-content:space-between;gap:8px"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div></div>
 <section class="sec"><h3>Atributos${H.pontos ? ` (${H.pontos} para distribuir)` : ''}</h3><div class="lista">${Object.entries(ATRIBUTOS).map(([i, a]) => `<div class="linha"><span class="n">${H.attr[i]}</span><div class="q"><b>${a[0]}</b><small>${a[1]}</small></div><button class="mais" data-a="atributo:${i}" aria-label="Aumentar ${a[0]}" ${H.pontos ? '' : 'disabled'}>+</button></div>`).join('')}</div></section>
 <section class="sec"><h3>Equipamento</h3><div class="slots">${Object.entries(SLOTS).map(([s, n]) => { const i = H.equip[s]; return i ? `<button class="slot" data-a="tira:${s}">${icItem(i)}<b>${ITENS[i].nome}</b><small class="r${ITENS[i].r}"><span class="rar">Tocar para tirar</span></small></button>` : `<div class="slot vz">${n}<br>vazio</div>`; }).join('')}</div></section>
 <section class="sec"><h3>Inventário</h3><div class="lista">${H.itens.filter(i => !Object.values(H.equip).includes(i)).map(i => `<div class="linha r${ITENS[i].r}">${icItem(i)}<div class="q"><b>${ITENS[i].nome}</b><small><span class="rar">${RARIDADE[ITENS[i].r]}</span>, ${SLOTS[ITENS[i].slot].toLowerCase()}. ${ITENS[i].txt}</small></div><button class="btn b3" data-a="veste:${i}">Usar</button></div>`).join('') || '<p>Nada na mochila. Vença batalhas ou visite a loja de Pedraclara.</p>'}</div></section>
+<section class="sec"><h3>Retrato</h3><div class="op dois">${Object.entries(SEXOS).map(([i, n]) => `<button data-a="trocaSexo:${i}" aria-pressed="${i === (H.sexo || 'm')}"><div class="rosto">${Arte.heroi(H.raca, null, i)}</div>${n}</button>`).join('')}</div></section>
 <button class="btn b2" data-a="sair">Sair para a tela inicial</button></div>`;
 };
 
@@ -127,7 +120,7 @@ TELA.loja = () => {
 };
 
 function cena(id) {
-  const c = CENAS[id], t = c.txt.map(x => x.replace('{fala}', RACAS[H.raca].fala).replace('{nome}', H.nome).replace('{final}', FINAIS[H.escolhas.bosque] || ''));
+  const c = CENAS[id], t = c.txt.map(x => x.replace('{fala}', (H.sexo === 'f' && FALA_F[H.raca]) || RACAS[H.raca].fala).replace('{nome}', H.nome).replace('{final}', FINAIS[H.escolhas.bosque] || ''));
   abre(`<div class="cena">${Arte.arte(c.arte)}</div><h2>${c.quem}</h2>${t.map(x => `<p>${esc(x)}</p>`).join('')}${c.opcoes.map(o => `<div class="esc"><button class="btn ${c.opcoes.length > 1 ? 'b3' : ''}" data-a="decide:${id}:${o[1]}">${o[0]}</button>${o[2] ? `<small>${o[2]}</small>` : ''}</div>`).join('')}`);
 }
 function ajuda() {
@@ -140,8 +133,9 @@ Object.assign(ACAO, {
   continua(id) { H = Cofre.pega(id); if (H.luta) retoma(); else if (H.premio) { vai('mapa'); premio(); } else { vai('mapa'); if (H.cenaPend) cena(H.cenaPend); } },
   apagar(id) { abre(`<h2>Apagar ${esc(Cofre.pega(id).nome)}?</h2><p>O herói, as cartas e o progresso dele somem de vez.</p><button class="btn" data-a="apagaMesmo:${id}">Apagar</button><button class="btn b2" data-a="fecha">Manter</button>`); },
   apagaMesmo(id) { Cofre.apaga(id); fecha(); pinta(); },
+  trocaSexo(s) { H.sexo = s; salva(); pinta(); },
   escolhe(k, v) { V.criar[k] = v; pinta(); },
-  nasce() { const c = V.criar; H = Heroi.novo(c.nome.trim() || 'Viajante', c.raca, c.classe); H.id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); V.criar = {nome:'', raca:'humano', classe:'guerreiro'}; V.local = null; salva(); vai('mapa'); cena('vila'); },
+  nasce() { const c = V.criar; H = Heroi.novo(c.nome.trim() || 'Viajante', c.raca, c.classe, c.sexo); H.id = 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); V.criar = {nome:'', sexo:'f', raca:'humano', classe:'guerreiro'}; V.local = null; salva(); vai('mapa'); cena('vila'); },
   sair() { salva(); H = null; vai('capa'); },
   local(i) { V.local = i; pinta(); },
   lutar(i) { if (Heroi.total(H.baralho) !== TAM_BARALHO) { V.filtro = 'baralho'; return vai('baralho'); } entraLuta(i); },

@@ -290,9 +290,13 @@ const ILUSTRADAS = ['cao','recruta','batedora','lanceiro','corvo','bandagem','si
   'seta','gelo','aprendiz','runica','tomo','lanca','nevasca','elemental','orbe','vel','meteoro',
   'filhote','lobo','alfa','uivo',
   'lamina','truque','sombra','peconha','adagas','envenenadora','golpebaixo','facas','nuvem','marca','viuva',
-  'luz','acolita','bencao','aurora','clarao','vigilia','jurado','escolta','juramento','serafim'];
+  'luz','acolita','bencao','aurora','clarao','vigilia','jurado','escolta','juramento','relicario','serafim',
+  'mordida','capanga','besteiro','saqueador','rede','vigia','ossada','servo','espectro','carnical','maldicao','ocoguarda','coro','dobre','fera'];
 const CLASSES_ILUSTRADAS = ['guerreiro','mago','paladino','ladino']; // arte/classe_<id>.webp
 ILUSTRADAS.forEach(id => CARTAS[id].arte.img = `arte/${id}.webp`);
-// Retrato de inimigo no combate e no mapa: usa a arte de uma carta
-const RETRATOS = {matilha:'alfa'};
+// Retratos de inimigos (combate e mapa) e de cenas: nome do arquivo em arte/
+const RETRATOS = {matilha:'alfa', bando:'npc_tobias', fera:'fera', cinzas:'ossada', sineiro:'npc_morvane'};
+const RETRATOS_CENA = {vila:'cena_odila', bosque:'cena_tobias', santuario:'npc_santuario', torre:'cena_torre'};
 Object.entries(RETRATOS).forEach(([i, c]) => INIMIGOS[i].arte.img = `arte/${c}.webp`);
+const RETRATO_VILA = 'npc_odila'; // mapa
+Object.entries(RETRATOS_CENA).forEach(([i, c]) => CENAS[i].arte.img = `arte/${c}.webp`);

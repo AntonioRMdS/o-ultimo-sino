@@ -84,7 +84,7 @@ TELA.mapa = () => {
 <path d="M288 214v-34h9v34zM306 214v-46h9v46zM324 214v-26h9v26zM286 180h13v-5h-13zM304 168h32v-6h-32z" fill="#c4bccb"/>
 ${[[188,300,.9],[206,312,1.1],[282,300,1],[300,316,1.2],[318,302,.8],[212,342,.9]].map(a => arv(...a, '#38545a')).join('')}${[[30,392,1.2],[52,410,1],[20,424,1],[356,470,1.2],[380,452,1],[372,500,1.3],[56,350,.8]].map(a => arv(...a, '#4a6b4a')).join('')}
 <path d="M300 410Q302 366 332 360T372 410Z" fill="#54424f"/><path d="M322 410Q324 386 336 384T352 410Z" fill="#1f1129"/>${casa(120, 500, 1.1)}${casa(246, 508, 1.2)}${casa(284, 492, .9)}${casa(92, 520, .9)}</svg>
-${Object.entries(LOCAIS).map(([i, x]) => { const ab = Heroi.aberto(H, i); return `<button class="no ${H.feitos[i] ? 'feito' : ''} ${i === alvo ? 'agora' : ''}" style="left:${x.x}%;top:${x.y}%" data-a="local:${i}" aria-pressed="${i === id}" ${ab ? '' : 'disabled'}><i>${x.tipo === 'luta' ? Arte.arte(INIMIGOS[x.inimigo].arte) : x.tipo === 'vila' ? Arte.arte(CENAS.vila.arte) : Arte.arte(CENAS.santuario.arte)}</i><span>${x.nome}</span></button>`; }).join('')}</div>
+${Object.entries(LOCAIS).map(([i, x]) => { const ab = Heroi.aberto(H, i); return `<button class="no ${H.feitos[i] ? 'feito' : ''} ${i === alvo ? 'agora' : ''}" style="left:${x.x}%;top:${x.y}%" data-a="local:${i}" aria-pressed="${i === id}" ${ab ? '' : 'disabled'}><i>${x.tipo === 'luta' ? Arte.arte(INIMIGOS[x.inimigo].arte) : x.tipo === 'vila' ? Arte.arte({img:`arte/${RETRATO_VILA}.webp`}) : Arte.arte(CENAS.santuario.arte)}</i><span>${x.nome}</span></button>`; }).join('')}</div>
 <section class="ficha"><h3>${l.nome}</h3><p>${l.txt}</p><div class="lin">${info}${bot}</div></section></div>`;
 };
 
@@ -121,7 +121,7 @@ TELA.loja = () => {
 
 function cena(id) {
   const c = CENAS[id], t = c.txt.map(x => x.replace('{fala}', (H.sexo === 'f' && FALA_F[H.raca]) || RACAS[H.raca].fala).replace('{nome}', H.nome).replace('{final}', FINAIS[H.escolhas.bosque] || ''));
-  abre(`<div class="cena">${Arte.arte(c.arte)}</div><h2>${c.quem}</h2>${t.map(x => `<p>${esc(x)}</p>`).join('')}${c.opcoes.map(o => `<div class="esc"><button class="btn ${c.opcoes.length > 1 ? 'b3' : ''}" data-a="decide:${id}:${o[1]}">${o[0]}</button>${o[2] ? `<small>${o[2]}</small>` : ''}</div>`).join('')}`);
+  abre(`<div class="cena">${c.arte.img ? `<img src="${c.arte.img}" alt="">` : Arte.arte(c.arte)}</div><h2>${c.quem}</h2>${t.map(x => `<p>${esc(x)}</p>`).join('')}${c.opcoes.map(o => `<div class="esc"><button class="btn ${c.opcoes.length > 1 ? 'b3' : ''}" data-a="decide:${id}:${o[1]}">${o[0]}</button>${o[2] ? `<small>${o[2]}</small>` : ''}</div>`).join('')}`);
 }
 function ajuda() {
   abre(`<h2>Como lutar</h2><ul><li><b>Objetivo:</b> zerar a vida do herói inimigo.</li><li><b>Mana:</b> você ganha 1 a mais por turno, até 10. Cada carta tem um custo, no círculo azul.</li><li><b>Jogar:</b> toque na carta. Se ela pedir um alvo, toque nele; senão, toque em Jogar.</li><li><b>Atacar:</b> toque na sua criatura (contorno verde) e depois no alvo. Ela só ataca a partir do turno seguinte, a menos que tenha Ímpeto.</li><li><b>Guardião:</b> tem moldura de aço e precisa ser atacado primeiro.</li><li><b>Badalada:</b> cada carta jogada avança o seu sino. A terceira o faz tocar: dispara o efeito da sua classe e o texto “Badalada” da própria carta. A ordem importa.</li><li>Toque em qualquer criatura ou herói para ler o que faz.</li></ul><button class="btn" data-a="fecha">Entendi</button>`);

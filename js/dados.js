@@ -192,7 +192,7 @@ const INICIAL = { // 15 cartas × 2 = 30
   comum:['recruta','batedora','lanceiro','corvo','javali','mercenario','curandeira'],
   guerreiro:['talho','escudeiro','golpe','escudos','machado','estandarte','berserker','redemoinho'],
   mago:['seta','gelo','aprendiz','runica','tomo','lanca','nevasca','elemental'],
-  paladino:['luz','acolita','bencao','aurora','clarao','vigilia','jurado','escolta'],
+  paladino:['luz','luz','acolita','bencao','aurora','clarao','vigilia','jurado','escolta'],
   ladino:['lamina','truque','sombra','peconha','adagas','envenenadora','golpebaixo','facas'],
 };
 const PREMIOS = {comum:['cao','trol','golemsino','urso','cavaleira','drake','gigante','bandagem','sineta','exorcizar','lanterna'],
@@ -287,6 +287,12 @@ const nomeClasse = (c, sexo) => sexo === 'f' ? FEMININO[c] : CLASSES[c].nome;
 const ILUSTRADAS = ['cao','recruta','batedora','lanceiro','corvo','bandagem','sineta','exorcizar',
   'javali','curandeira','mercenario','trol','golemsino','urso','cavaleira','drake','gigante','lanterna',
   'talho','escudeiro','golpe','escudos','machado','estandarte','berserker','redemoinho','sentenca','martelo','colosso',
-  'seta','gelo','aprendiz','runica','tomo','lanca','nevasca','elemental','orbe','vel','meteoro'];
-const CLASSES_ILUSTRADAS = ['mago','paladino','ladino']; // arte/classe_<id>.webp
+  'seta','gelo','aprendiz','runica','tomo','lanca','nevasca','elemental','orbe','vel','meteoro',
+  'filhote','lobo','alfa','uivo',
+  'lamina','truque','sombra','peconha','adagas','envenenadora','golpebaixo','facas','nuvem','marca','viuva',
+  'luz','acolita','bencao','aurora','clarao','vigilia','jurado','escolta','juramento','serafim'];
+const CLASSES_ILUSTRADAS = ['guerreiro','mago','paladino','ladino']; // arte/classe_<id>.webp
 ILUSTRADAS.forEach(id => CARTAS[id].arte.img = `arte/${id}.webp`);
+// Retrato de inimigo no combate e no mapa: usa a arte de uma carta
+const RETRATOS = {matilha:'alfa'};
+Object.entries(RETRATOS).forEach(([i, c]) => INIMIGOS[i].arte.img = `arte/${c}.webp`);
